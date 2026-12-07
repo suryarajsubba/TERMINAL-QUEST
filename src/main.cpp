@@ -1,55 +1,70 @@
 #include <iostream>
+#include <ncurses.h>
 #include "Dungeon.h"
 #include "Player.h"
+#include "Enemy.h"
 
-using namespace std;
-
-void renderDungeon(const Dungeon& d, const Player& p)
+void renderDungeon(const Dungeon& d, const Player& p, const Enemy& e)
 {
-    std::cout << "\033[2J";     // ANSI escape sequence - Clear the entire terminal screen
-    std::cout << "\033[H";     // ANSI escape sequence - Move the cursor to the top-left corner
+    clear();
+
+    printw("==========================================\n");
+    printw("              TERMINAL QUEST              \n");
+    printw("==========================================\n");
+    
     for (int i=0; i < d.getMap().size(); i++)          // row
     {
         for (int j=0; j < d.getMap()[i].size(); j++)   // column
         {
-            if (i==p.getY() && j==p.getX())
+            if (j==p.getX() && i==p.getY())     // display player
             {
-                std::cout << "@";
+                printw("@");
+            }
+            else if (j==e.getX() && i==e.getY())    // display enemy
+            {
+                printw("S");
             }
             else
             {
-                std::cout << d.getMap()[i][j];
+                printw("%c", d.getMap()[i][j]);   // display rest of the map
             }
         }
-        std::cout << "\n";
+        printw("\n");
     }
+
+    refresh();
 }
 
 int main()
 {
-    std::cout << "==========================================" << endl;
-    std::cout << "              TERMINAL QUEST              " << endl;
-    std::cout << "==========================================" << endl;
+    initscr();      // initialize ncurses
+    cbreak();       // make keyboard input available immediately without waiting for Enter
+    noecho();       // prevent automatic display of typed keys on screen
+    keypad(stdscr, TRUE);   // enable recognition of special keys such as arrow keys
 
-    std::cout << endl << "Welcome, adventurer!" << endl;
-    std::cout << "Your journey begins here..." << endl;
+    printw("==========================================\n");
+    printw("              TERMINAL QUEST              \n");
+    printw("==========================================\n");
+
+    printw("\nWelcome, adventurer!\n");
+    printw("Your journey begins here...\n\n");
+
+    printw("Press any key to continue\n");
+    getch();
 
     Dungeon d1;     // d1 is a dungeon object
-    
     Player p1;      // p1 is a player object
-    
-    std::cout << "X coordinate: " << p1.getX() << endl;
-    std::cout << "Y coordinate: " << p1.getY() << endl;
+    Enemy e1;       // e1 is an enemy object
     
     // display dungeon with player's initial position
-    renderDungeon(d1, p1);
+    renderDungeon(d1, p1, e1);
 
     // player movement
     while (true)
     {
-        char command;
-        std::cout << "Enter command (WASD, Q to quit): ";
-        std::cin >> command;
+        printw("Enter command (WASD, Q to quit): ");
+        refresh();
+        int command = getch();
 
         // change in coordinates
         int dx = 0;     // how much x changes
@@ -58,7 +73,7 @@ int main()
         // calculate the change
         if (command == 'q' || command == 'Q')   // quit game
         {
-            std::cout << "Exiting game..." << endl;
+            printw("Exiting game...\n");
             break;
         }
         else if (command == 'w' || command == 'W')  // move up
@@ -79,19 +94,21 @@ int main()
         }
         else
         {
-            std::cout << "Invalid command" << endl;
+            printw("Invalid command\n");
         }
 
         // move to new coordinates
         p1.move(dx, dy, d1);
 
         // render dungeon with updated player coordinates
-        renderDungeon(d1, p1);
+        renderDungeon(d1, p1, e1);
 
         // display new coordinates
-        std::cout << "X coordinate: " << p1.getX() << endl;
-        std::cout << "Y coordinate: " << p1.getY() << endl;
+        printw("X coordinates: %d\n", p1.getX());
+        printw("Y coordinates: %d\n", p1.getY());
     }
+
+    endwin();       // restore the terminal to its normal state
 
     return 0;
 }
