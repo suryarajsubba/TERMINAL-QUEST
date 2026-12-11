@@ -1,7 +1,9 @@
 #include "Enemy.h"
+#include "Player.h"
+#include <ncurses.h>
 
 // coonstructor implementation
-Enemy::Enemy() : x(10), y(5), health(30), attackDamage(5)
+Enemy::Enemy() : x(10), y(5), health(100), attackDamage(20)
 {
 
 }
@@ -25,6 +27,17 @@ int Enemy::getAttackDamage() const
     return attackDamage;
 }
 
+// display enemy's health
+void Enemy::displayHealth()
+{
+    printw("Enemy Health: %d\n", health);
+}
+
+// enemy attack function implementation
+void Enemy::attack(Player& player)
+{
+    player.takeDamage(attackDamage);
+}
 
 // function implementation
 

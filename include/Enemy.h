@@ -1,6 +1,8 @@
 #ifndef ENEMY_H
 #define ENEMY_H
 
+class Player;       // forward declaration
+
 class Enemy
 {
     private:
@@ -18,9 +20,15 @@ class Enemy
         int getHealth() const;    // return enemy's health
         int getAttackDamage() const; // return enemy's attack damage
 
-        // function declaration
-        void takeDamage(int damage);
-        bool isDefeated() const;
+        // display enemy's health
+        void displayHealth();
+        
+        // enemy attack function declaration
+        void attack(Player& player);
+        
+        // other function declarations
+        void takeDamage(int damage);    // receives damage
+        bool isDefeated() const;        // check if enemy is defeated
 };
 
 #endif

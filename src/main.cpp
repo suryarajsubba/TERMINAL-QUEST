@@ -4,6 +4,105 @@
 #include "Player.h"
 #include "Enemy.h"
 
+
+// function declarations
+
+void displayTitleScreen();
+
+void renderDungeon(const Dungeon& d, const Player& p, const Enemy& e);
+
+int handleMovement(int command, Player& p, const Dungeon& d);      // return 1 if player chooses to quit
+
+int handleCombat(Player& p, Enemy& e, const Dungeon& d);  // return 1 if player chooses to quit
+
+
+// main function
+int main()
+{
+    initscr();      // initialize ncurses
+    cbreak();       // make keyboard input available immediately without waiting for Enter
+    noecho();       // prevent automatic display of typed keys on screen
+    keypad(stdscr, TRUE);   // enable recognition of special keys such as arrow keys
+
+
+    // Title screen
+    displayTitleScreen();
+    getch();
+
+
+    Dungeon d1;     // d1 is a dungeon object
+    Player p1;      // p1 is a player object
+    Enemy e1;       // e1 is an enemy object
+    
+    // display dungeon with player's initial position
+    renderDungeon(d1, p1, e1);
+
+    // gameplay loop
+    while (true)
+    {
+        printw("\nEnter command (WASD, Q to quit) ");
+        refresh();
+
+        int command_1 = getch();
+
+        int quit = handleMovement(command_1, p1, d1);
+        
+        if (quit)       // exit gameplay
+        {
+            break;
+        }
+
+        // render dungeon with updated player coordinates
+        renderDungeon(d1, p1, e1);
+        
+        // display new coordinates
+        p1.displayCoordinates();
+        
+        // check whether enemy is in attack range
+        quit = handleCombat(p1, e1, d1);
+        
+        if (quit)       // exit gameplay
+        {
+            break;
+        }
+
+        if (p1.isDefeated())    // if player is defeated
+        {
+            clear();
+
+            printw("\n\n\t\tGAME OVER!\t\t\n\n");
+            printw("\t\tYou were defeated.\t\t\n");
+            printw("\t\tPress any key to exit\t\t\n");
+            refresh();
+
+            getch();    // waits for an input
+
+            break;      // exit gameplay
+        }
+
+        refresh();
+    } 
+    
+    endwin();       // restore the terminal to its normal state
+    
+    return 0;
+}
+
+
+// function implementations
+
+void displayTitleScreen()
+{
+    printw("==========================================\n");
+    printw("              TERMINAL QUEST              \n");
+    printw("==========================================\n");
+
+    printw("\nWelcome, adventurer!\n");
+    printw("Your journey begins here...\n\n");
+
+    printw("Press any key to continue\n");
+}
+
 void renderDungeon(const Dungeon& d, const Player& p, const Enemy& e)
 {
     clear();
@@ -35,7 +134,7 @@ void renderDungeon(const Dungeon& d, const Player& p, const Enemy& e)
     refresh();
 }
 
-bool handleMovement(int command, Player& p, const Dungeon& d)
+int handleMovement(int command, Player& p, const Dungeon& d)   // return 1 if player chooses to quit
 {
         // change in coordinates
         int dx = 0;     // how much x changes
@@ -45,7 +144,7 @@ bool handleMovement(int command, Player& p, const Dungeon& d)
         if (command == 'q' || command == 'Q')   // quit game
         {
             printw("Exiting game...\n");
-            return true;
+            return 1;
         }
         else if (command == 'w' || command == 'W')  // move up
         {
@@ -71,116 +170,83 @@ bool handleMovement(int command, Player& p, const Dungeon& d)
         // move to new coordinates
         p.move(dx, dy, d);
 
-        return false;
+        return 0;
 }
 
-int main()
+int handleCombat(Player& p, Enemy& e, const Dungeon& d)  // return 1 if player chooses to quit
 {
-    initscr();      // initialize ncurses
-    cbreak();       // make keyboard input available immediately without waiting for Enter
-    noecho();       // prevent automatic display of typed keys on screen
-    keypad(stdscr, TRUE);   // enable recognition of special keys such as arrow keys
-
-
-    printw("==========================================\n");
-    printw("              TERMINAL QUEST              \n");
-    printw("==========================================\n");
-
-    printw("\nWelcome, adventurer!\n");
-    printw("Your journey begins here...\n\n");
-
-    printw("Press any key to continue\n");
-    getch();
-
-
-    Dungeon d1;     // d1 is a dungeon object
-    Player p1;      // p1 is a player object
-    Enemy e1;       // e1 is an enemy object
-    
-    // display dungeon with player's initial position
-    renderDungeon(d1, p1, e1);
-
-    // player movement
-    while (true)
+    // check whether enemy is in attack range
+    if (p.is_in_range(e) && !(e.isDefeated()))
     {
-        printw("\nEnter command (WASD, Q to quit) ");
-        refresh();
-        int command_1 = getch();
+        printw("\nEnemy is in attack range!\n\n");
+        p.displayHealth();
+        e.displayHealth();
+        printw("\nPress F to fight.\n");
 
-        bool quit = handleMovement(command_1, p1, d1);
-        if (quit)
+        // combat loop
+        while (p.is_in_range(e))    // while player is adjacent to enemy
         {
-            break;
-        }
-
-        // render dungeon with updated player coordinates
-        renderDungeon(d1, p1, e1);
-        
-        // display new coordinates
-        printw("X coordinates: %d\n", p1.getX());
-        printw("Y coordinates: %d\n", p1.getY());
-        
-        // check whether enemy is in attack range
-        if (p1.is_in_range(e1) && !(e1.isDefeated()))
-        {
-            printw("\nEnemy is in attack range!\n");
-
-            printw("\nPress F to fight.\n");
-
-            // combat loop
-            while (p1.is_in_range(e1))
+            if (e.isDefeated())     // if enemy is defeated
             {
-                if (e1.isDefeated())    // exit combat loop
+                // render dungeon with updated player coordinates
+                renderDungeon(d, p, e);
+                    
+                // display new coordinates
+                p.displayCoordinates();
+
+                printw("\nENEMY DEFEATED!\n");
+
+                break;      // exit combat loop
+            }
+            else        // fight if enemy is alive
+            {
+                int command = getch();  
+                        
+                if (command == 'F' || command == 'f')
                 {
-                    // render dungeon with updated player coordinates
-                    renderDungeon(d1, p1, e1);
+                    // clear previous screen and render dungeon
+                    renderDungeon(d, p, e);
                     
                     // display new coordinates
-                    printw("X coordinates: %d\n", p1.getX());
-                    printw("Y coordinates: %d\n", p1.getY());
+                    p.displayCoordinates();
+                    p.attack(e);    // player attacks enemy
 
-                    printw("\nEnemy defeated!\n");
+                    printw("\nYou attacked enemy!\n");
+                    e.displayHealth();
 
-                    break;
-                }
-                else        // fight
-                {
-                    int command_2 = getch();  
+                    // enemy retaliation
+                    if (!e.isDefeated())    // if enemy is alive
+                    {
+                        e.attack(p);    // enemy attacks player
                         
-                    if (command_2 == 'F' || command_2 == 'f')
-                    {
-                        p1.attack(e1);  // attack the enemy
+                        printw("\nEnemy attacked Player\n");
+                        p.displayHealth();
 
-                        printw("\nYou attacked enemy!\n");
-                        printw("Enemy health: %d\n", e1.getHealth());
-                    }
-                    else
-                    {
-                        quit = handleMovement(command_2, p1, d1);
-                        if (quit)       // exit combat loop
+                        if (p.isDefeated())     // if player is defeated
                         {
                             break;
                         }
-                        
-                        // render dungeon with updated player coordinates
-                        renderDungeon(d1, p1, e1);
-                        
-                        // display new coordinates
-                        printw("X coordinates: %d\n", p1.getX());
-                        printw("Y coordinates: %d\n", p1.getY());
                     }
                 }
+                else
+                {
+                    int quit = handleMovement(command, p, d);
+                    if (quit)       // exit combat loop
+                    {
+                        return 1;
+                    }
+                        
+                    // render dungeon with updated player coordinates
+                    renderDungeon(d, p, e);
+                    
+                    // display new coordinates
+                    p.displayCoordinates();
+                }
             }
-            if (quit)       // exit gameplay  // here quit is updated inside combat loop
-            {
-                break;
-            }
-
-            refresh();
         }
-    } 
-    
-    endwin();       // restore the terminal to its normal state
-    
+
+        refresh();
+    }
+
     return 0;
 }

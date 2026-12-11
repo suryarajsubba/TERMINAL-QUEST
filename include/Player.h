@@ -21,6 +21,12 @@ class Player
         int getHealth() const;       // get player's health
         int getAttackDamage() const; // get player's attack damage
 
+        // display player's coordinates
+        void displayCoordinates();
+
+        // display player's health
+        void displayHealth();
+
         // player movement function declaration
         void move(int dx, int dy, const Dungeon&);      // dx: change in x direction // dy: change in y direction
         
@@ -29,6 +35,12 @@ class Player
 
         // player attack range detection
         bool is_in_range(const Enemy& enemy) const;
+
+        // player takes damage
+        void takeDamage(int damage);
+
+        // check if player if defeated
+        bool isDefeated() const;
 };
 
 #endif

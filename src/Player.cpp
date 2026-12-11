@@ -1,13 +1,15 @@
 #include "Player.h"
 #include "Dungeon.h"
 #include "Enemy.h"
+#include <ncurses.h>
 #include <cstdlib>
 
 // constructor implementation
-Player::Player() : x(1), y(1), health(100), attackDamage(10)
+Player::Player() : x(1), y(1), health(100), attackDamage(30)
 {
 
 }
+
 
 // getters implementation
 int Player::getX() const    // get x coordinate
@@ -28,6 +30,20 @@ int Player::getHealth() const  // get player's health
 int Player::getAttackDamage() const  // get player's attack damage
 {
     return attackDamage;
+}
+
+
+// display player's coordinates
+void Player::displayCoordinates()
+{
+    printw("X coordinates: %d\n", x);
+    printw("Y coordinates: %d\n", y);
+}
+
+// display player's health
+void Player::displayHealth()
+{
+    printw("Player Health: %d\n", health);
 }
 
 // player movement function implementation
@@ -63,4 +79,16 @@ bool Player::is_in_range(const Enemy& enemy) const
     {
         return false;
     }
+}
+
+// player takes damage
+void Player::takeDamage(int damage)
+{
+    health -= damage;
+}
+
+// check if player if defeated
+bool Player::isDefeated() const
+{
+    return health <= 0;
 }
