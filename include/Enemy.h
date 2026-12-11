@@ -20,6 +20,7 @@ class Enemy
 
         // function declaration
         void takeDamage(int damage);
+        bool isDefeated() const;
 };
 
 #endif
