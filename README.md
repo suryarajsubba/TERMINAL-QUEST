@@ -1,3 +1,12 @@
+<img width="1920" height="1080" alt="terminal-quest-1" src="https://github.com/user-attachments/assets/253b5d91-ed42-4024-abbd-9215405ef71d" />
+<img width="1920" height="1080" alt="terminal-quest-2" src="https://github.com/user-attachments/assets/16dc4008-8161-4fc2-97d0-89cdea3399fc" />
+<img width="1920" height="1080" alt="terminal-quest-3" src="https://github.com/user-attachments/assets/a1a17162-bdda-42a8-b963-76e8a8cbcb9f" />
+
+**If Won**
+<img width="1920" height="1080" alt="terminal-quest-4" src="https://github.com/user-attachments/assets/beef595c-8d4e-4a39-80ab-4173b0548bb8" />
+**If Lost**
+<img width="1920" height="1080" alt="terminal-quest-5" src="https://github.com/user-attachments/assets/43837bd1-82ca-4e50-85d3-e5f34d5b5523" />
+
 # TERMINAL QUEST
 
 A terminal-based roguelike dungeon crawler written in **C++17**.
